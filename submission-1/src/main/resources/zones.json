@@ -1,0 +1,12 @@
+[
+  { "id": "Z1",  "centerLat": 17.432000, "centerLng": 78.389000, "radiusMeters": 300 },
+  { "id": "Z2",  "centerLat": 17.435500, "centerLng": 78.390500, "radiusMeters": 250 },
+  { "id": "Z3",  "centerLat": 17.430800, "centerLng": 78.388100, "radiusMeters": 200 },
+  { "id": "Z4",  "centerLat": 17.429200, "centerLng": 78.392300, "radiusMeters": 400 },
+  { "id": "Z5",  "centerLat": 17.437900, "centerLng": 78.387400, "radiusMeters": 350 },
+  { "id": "Z6",  "centerLat": 17.431100, "centerLng": 78.395000, "radiusMeters": 300 },
+  { "id": "Z7",  "centerLat": 17.439200, "centerLng": 78.393400, "radiusMeters": 200 },
+  { "id": "Z8",  "centerLat": 17.428500, "centerLng": 78.385900, "radiusMeters": 250 },
+  { "id": "Z9",  "centerLat": 17.436600, "centerLng": 78.384200, "radiusMeters": 500 },
+  { "id": "Z10", "centerLat": 17.433800, "centerLng": 78.391600, "radiusMeters": 300 }
+]

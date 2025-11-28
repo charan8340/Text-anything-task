@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Geofence</title>
+    <style>
+        /* Minimal light UI — only dropdown + table + tiny styling */
+        :root {
+          --bg: #f6f7fb;
+          --panel: #ffffff;
+          --text: #111827;
+          --muted: #6b7280;
+          --border: #e6e9ef;
+          --accent: #0ea5a4;
+          font-family: Arial, Helvetica, sans-serif;
+        }
+        html,body { height:100%; margin:0; background:var(--bg); color:var(--text); }
+        .wrap { max-width:900px; margin:28px auto; padding:18px; }
+        header { margin-bottom:14px; }
+        h1 { margin:0; font-size:20px; }
+        .subtitle { color:var(--muted); font-size:13px; margin-top:6px; }
+
+        .card { background:var(--panel); border:1px solid var(--border); padding:14px; border-radius:8px; box-shadow:0 6px 18px rgba(16,24,40,0.04); }
+        .controls { display:flex; gap:10px; align-items:center; margin-bottom:12px; }
+        select { padding:8px 10px; border:1px solid var(--border); border-radius:6px; font-size:14px; background:transparent; color:var(--text); min-width:220px; }
+        button { padding:8px 10px; border-radius:6px; border:1px solid var(--border); background:#fff; cursor:pointer; color:var(--text); }
+        button.primary { background:var(--accent); color:#fff; border:none; font-weight:600; }
+
+        .live { color:var(--muted); font-size:13px; margin-bottom:8px; }
+
+        table { width:100%; border-collapse:collapse; margin-top:6px; font-size:14px; }
+        th, td { padding:10px 12px; text-align:left; border-bottom:1px solid var(--border); }
+        th { color:var(--muted); font-size:13px; font-weight:600; }
+        .badge-enter { display:inline-block; padding:6px 8px; background:#dcfce7; color:#05603a; border-radius:999px; font-weight:700; font-size:12px; }
+        .badge-exit  { display:inline-block; padding:6px 8px; background:#ffebe6; color:#7f1d1d; border-radius:999px; font-weight:700; font-size:12px; }
+        .empty { text-align:center; color:var(--muted); padding:16px; }
+        footer { color:var(--muted); font-size:12px; margin-top:12px; text-align:center; }
+        @media (max-width:600px) { .wrap{padding:12px} select{min-width:140px} }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <header>
+        <h1>Geofence</h1>
+        <div class="subtitle">Select a vehicle and view recent enter/exit events</div>
+    </header>
+
+    <div class="card">
+        <div class="controls">
+            <select id="vehicleSelect"><option>Loading…</option></select>
+            <button id="refreshBtn">Refresh</button>
+            <button id="reloadBtn" class="primary">Reload Events</button>
+        </div>
+
+        <div class="live" id="liveInfo">Select a vehicle to view its events.</div>
+
+        <div>
+            <table aria-describedby="events">
+                <thead>
+                <tr><th style="width:110px">Type</th><th>Zone</th><th style="width:180px">Time</th></tr>
+                </thead>
+                <tbody id="eventsBody">
+                <tr class="empty"><td colspan="3">Select a vehicle to load events</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    const base = ''; // same origin
+    const vehicleSelect = document.getElementById('vehicleSelect');
+    const refreshBtn = document.getElementById('refreshBtn');
+    const reloadBtn = document.getElementById('reloadBtn');
+    const eventsBody = document.getElementById('eventsBody');
+    const liveInfo = document.getElementById('liveInfo');
+
+    async function getJson(path){
+      try {
+        const r = await fetch(base + path);
+        if (!r.ok) return null;
+        return await r.json();
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function fmtTs(ts){
+      const n = Number(ts);
+      if (!isNaN(n) && n > 1000000000) return new Date(n).toLocaleString();
+      return ts || '-';
+    }
+
+    function showEmpty(text = 'No recent events'){
+      eventsBody.innerHTML = '<tr class="empty"><td colspan="3">' + text + '</td></tr>';
+    }
+
+    async function loadVehicles(){
+      vehicleSelect.disabled = true;
+      vehicleSelect.innerHTML = '<option>Loading…</option>';
+      const list = await getJson('/api/vehicles');
+      vehicleSelect.disabled = false;
+      vehicleSelect.innerHTML = '';
+      if (!list || list.length === 0) {
+        vehicleSelect.innerHTML = '<option value="">No vehicles</option>';
+        return;
+      }
+      vehicleSelect.innerHTML = '<option value="">-- choose vehicle --</option>';
+      for (const it of list) {
+        const id = (typeof it === 'string') ? it : (it.id || it.name || '');
+        const name = (typeof it === 'object') ? (it.name || '') : '';
+        const opt = document.createElement('option');
+        opt.value = id;
+        opt.textContent = name ? `${id} — ${name}` : id;
+        vehicleSelect.appendChild(opt);
+      }
+    }
+
+    async function loadEventsFor(id){
+      if (!id) {
+        liveInfo.textContent = 'Select a vehicle to view its events.';
+        showEmpty('Select a vehicle to load events');
+        return;
+      }
+      liveInfo.textContent = 'Loading events for ' + id + ' ...';
+      const events = await getJson(`/api/vehicles/${encodeURIComponent(id)}/events`);
+      if (!events || events.length === 0) {
+        showEmpty('No recent events');
+      } else {
+        eventsBody.innerHTML = '';
+        for (const ev of events.slice(0,50)) {
+          const tr = document.createElement('tr');
+          const tdType = document.createElement('td');
+          const badge = document.createElement('span');
+          badge.className = ev.type === 'enter' ? 'badge-enter' : 'badge-exit';
+          badge.textContent = (ev.type || '').toUpperCase();
+          tdType.appendChild(badge);
+          tr.appendChild(tdType);
+
+          const tdZone = document.createElement('td');
+          tdZone.textContent = ev.zone || '-';
+          tr.appendChild(tdZone);
+
+          const tdTime = document.createElement('td');
+          tdTime.textContent = fmtTs(ev.ts);
+          tr.appendChild(tdTime);
+
+          eventsBody.appendChild(tr);
+        }
+      }
+
+      // try live state
+      const live = await getJson(`/api/vehicles/${encodeURIComponent(id)}/live`);
+      if (live) {
+        const zones = Array.isArray(live.zones) ? (live.zones.length ? live.zones.join(', ') : '-') : (live.zones || '-');
+        liveInfo.textContent = `ID: ${id} • Last: ${fmtTs(live.last_ts || live.ts || '-')} • Zones: ${zones}`;
+      } else if (events && events.length>0) {
+        liveInfo.textContent = `ID: ${id} • Last event: ${fmtTs(events[0].ts)}`;
+      } else {
+        liveInfo.textContent = `ID: ${id} • No live info`;
+      }
+    }
+
+    vehicleSelect.addEventListener('change', ()=> loadEventsFor(vehicleSelect.value));
+    refreshBtn.addEventListener('click', loadVehicles);
+    reloadBtn.addEventListener('click', ()=> loadEventsFor(vehicleSelect.value));
+
+    // init
+    (async function init(){
+      await loadVehicles();
+    })();
+</script>
+</body>
+</html>

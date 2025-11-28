@@ -1,0 +1,17 @@
+[
+  { "id": "V1",  "name": "Alice",   "phone": "9990001001", "model": "Sedan-A" },
+  { "id": "V2",  "name": "Bob",     "phone": "9990001002", "model": "Hatch-B" },
+  { "id": "V3",  "name": "Cathy",   "phone": "9990001003", "model": "SUV-C" },
+  { "id": "V4",  "name": "David",   "phone": "9990001004", "model": "Sedan-D" },
+  { "id": "V5",  "name": "Eve",     "phone": "9990001005", "model": "Taxi-E" },
+  { "id": "V6",  "name": "Frank",   "phone": "9990001006", "model": "SUV-F" },
+  { "id": "V7",  "name": "Grace",   "phone": "9990001007", "model": "Sedan-G" },
+  { "id": "V8",  "name": "Hank",    "phone": "9990001008", "model": "Hatch-H" },
+  { "id": "V9",  "name": "Irene",   "phone": "9990001009", "model": "Mini-I" },
+  { "id": "V10", "name": "Jack",    "phone": "9990001010", "model": "Sedan-J" },
+  { "id": "V11", "name": "Karen",   "phone": "9990001011", "model": "SUV-K" },
+  { "id": "V12", "name": "Leo",     "phone": "9990001012", "model": "Hatch-L" },
+  { "id": "V13", "name": "Mona",    "phone": "9990001013", "model": "Sedan-M" },
+  { "id": "V14", "name": "Ned",     "phone": "9990001014", "model": "Taxi-N" },
+  { "id": "V15", "name": "Olga",    "phone": "9990001015", "model": "Mini-O" }
+]
